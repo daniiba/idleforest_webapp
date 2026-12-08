@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next'
-import { getHashnodeSitemapPosts } from '@/lib/hashnode-blog'
+import { getBlogSitemapPosts } from '@/lib/blog'
 import { FREE_TREE_GUIDE_SLUG, FREE_TREE_GUIDE_UPDATED_AT } from '@/lib/free-tree-guide'
 import { getIndexableComparisonPaths } from '@/lib/carbon-routing'
 import { getAllCarbonData } from '@/lib/carbon-data'
@@ -13,7 +13,7 @@ function getStableDate(value?: string) {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const blogPosts = await getHashnodeSitemapPosts()
+  const blogPosts = await getBlogSitemapPosts()
   const carbonPagesData = await getAllCarbonData()
   const carbonComparisonPaths = getIndexableComparisonPaths()
 

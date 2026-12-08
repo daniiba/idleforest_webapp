@@ -7,7 +7,8 @@ import { BlogPostCard } from '@/components/blog-post-card'
 import type { BlogPost } from '@/components/blog-post-card'
 import BrowserButtons from "@/components/browser-buttons";
 import { SmartCTA } from "@/components/smart-cta";
-import { getHashnodePost } from '@/lib/hashnode-blog'
+import { getBlogPost } from '@/lib/blog'
+import { notFound } from 'next/navigation'
 import FreeTreeGuideIntro from '@/components/free-tree-guide-intro'
 import FreeTreeResources from '@/components/free-tree-resources'
 import { FREE_TREE_RELATED_ARTICLE_SLUGS } from '@/lib/free-tree-guide'
@@ -20,13 +21,10 @@ function normalizeBlogHtml(html: string) {
 }
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const { post } = await getHashnodePost(params.slug)
+  const { post } = await getBlogPost(params.slug)
 
   if (!post) {
-    return {
-      title: 'Post Not Found | Idle Forest Blog',
-      description: 'The requested blog post could not be found.'
-    }
+    notFound()
   }
 
   // Strip HTML tags from content for meta description
@@ -35,13 +33,18 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const title = isFreeTreeGuide ? FREE_TREE_GUIDE_TITLE : post.title
   const description = isFreeTreeGuide ? FREE_TREE_GUIDE_DESCRIPTION : (contentText.length > 200 ? contentText.substring(0, 197) + '...' : contentText)
 
+  const coverImage = new URL(post.coverImage.url, 'https://www.idleforest.com').href
+
   return {
     title,
     description: description,
+    alternates: {
+      canonical: `https://www.idleforest.com/blog/${post.slug || params.slug}`,
+    },
     openGraph: {
       title,
       description: description,
-      images: [post.coverImage.url],
+      images: [coverImage],
       type: 'article',
       publishedTime: post.publishedAt,
       ...(isFreeTreeGuide ? { modifiedTime: FREE_TREE_GUIDE_UPDATED_AT } : {}),
@@ -50,24 +53,16 @@ export async function generateMetadata({ params }: { params: { slug: string } })
       card: 'summary_large_image',
       title,
       description: description,
-      images: [post.coverImage.url],
+      images: [coverImage],
     }
   }
 }
 
 export default async function BlogPostPage({ params }: { params: { slug: string } }) {
-  const { post, recommendedPosts } = await getHashnodePost(params.slug)
+  const { post, recommendedPosts } = await getBlogPost(params.slug)
 
   if (!post) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold mb-4">Post Not Found</h1>
-          <p className="text-muted-foreground mb-8">The requested blog post could not be found.</p>
-
-        </div>
-      </div>
-    )
+    notFound()
   }
 
   const isFreeTreeGuide = (post.slug || params.slug) === FREE_TREE_GUIDE_SLUG

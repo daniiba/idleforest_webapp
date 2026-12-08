@@ -4,7 +4,13 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ### Blog integration
 
-The blog is rendered from Hashnode's GraphQL API at `https://gql-beta.hashnode.com`. Set `HASHNODE_ACCESS_TOKEN` in local and production environments so server-side blog reads are authenticated. You can override the endpoint with `HASHNODE_ENDPOINT` and the publication host with `HASHNODE_PUBLICATION_HOST`.
+Published blog entries are stored in `content/blog/posts.json` in newest-first order.
+Use `public/blog-media/` for hosted images and `content/blog/redirects.json`
+when changing a published slug. Keep drafts outside the published post file.
+
+The website uses the local posts by default. While the subscription is active,
+set the runtime variable `BLOG_SOURCE=hashnode` and provide
+`HASHNODE_ACCESS_TOKEN` to restore Hashnode as the content source.
 
 First, run the development server:
 

@@ -5,7 +5,7 @@ import { BlogPostCard } from '@/components/blog-post-card'
 import type { BlogPost } from '@/components/blog-post-card'
 import Link from 'next/link'
 import Script from 'next/script'
-import { getHashnodePosts } from '@/lib/hashnode-blog'
+import { getBlogPosts } from '@/lib/blog'
 
 const POSTS_PER_PAGE = 6
 
@@ -37,9 +37,11 @@ export default async function BlogPage({
 }: {
   searchParams: { page?: string; cursor?: string }
 }) {
-  const currentPage = parseInt(searchParams.page || '1')
+  const requestedPage = Number(searchParams.page)
+  const currentPage = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
   const currentCursor = searchParams.cursor
-  const { posts, pageInfo } = await getHashnodePosts({
+  const { posts, pageInfo } = await getBlogPosts({
+    page: currentPage,
     cursor: currentCursor,
     first: POSTS_PER_PAGE,
   })
@@ -109,7 +111,13 @@ export default async function BlogPage({
           </div>
 
           {pageInfo?.hasNextPage && (
-            <Link href={`/blog?page=${currentPage + 1}&cursor=${pageInfo.endCursor}`} className="inline-block">
+            <Link href={{
+              pathname: '/blog',
+              query: {
+                page: currentPage + 1,
+                ...(pageInfo.endCursor ? { cursor: pageInfo.endCursor } : {}),
+              },
+            }} className="inline-block">
               <Button
                 className="bg-brand-yellow text-black border-brand-yellow hover:brightness-95"
               >

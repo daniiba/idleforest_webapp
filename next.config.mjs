@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 const withNextIntl = createNextIntlPlugin('./i18n.ts');
+const blogRedirects = JSON.parse(readFileSync(new URL('./content/blog/redirects.json', import.meta.url), 'utf8'));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -51,6 +53,7 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      ...blogRedirects.flatMap(redirect => [redirect, { ...redirect, source: `${redirect.source}/` }]),
       {
         source: '/use-idleforest-with-ecosia',
         destination: '/ecosia',
